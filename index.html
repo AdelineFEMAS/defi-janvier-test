@@ -493,6 +493,13 @@ header.site nav a[aria-current=page]{border-bottom-color:var(--yellow)}
       <div><label class="l" for="f-mail">E-mail du référent</label><input type="email" id="f-mail" data-k="mail" autocomplete="off"></div>
     </div>
     <div class="actions" style="margin-top:22px"><button type="button" class="btn" id="start">Commencer le parcours ›</button><button type="button" class="btn line sm" id="reset2">Tout effacer et recommencer</button></div>
+    <details class="note" id="resume" style="margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">Reprendre plus tard ou sur un autre appareil</summary>
+      <p style="margin:10px 0">Copiez votre code de reprise et gardez-le (mail, notes). Pour reprendre ailleurs, collez-le ci-dessous.</p>
+      <div class="actions"><button type="button" class="btn line sm" id="rcopy">Copier mon code de reprise</button></div>
+      <label class="l" for="rcode" style="margin-top:12px">Coller un code pour reprendre</label>
+      <textarea id="rcode" rows="3" style="width:100%;font:13px monospace" placeholder="DJ1-…"></textarea>
+      <div class="actions" style="margin-top:8px"><button type="button" class="btn line sm" id="rload">Reprendre avec ce code</button><span class="note" id="rst" role="status"></span></div>
+    </details>
     <p class="note" style="margin:14px 0 0">Vos réponses sont transmises à la FEMAS Hauts-de-France au fil du parcours, pour suivre l'avancement et vous accompagner. Aucune donnée patient n'est demandée ni transmise.</p>
   </div>
 </div></section>
@@ -3799,6 +3806,30 @@ $('#send').onclick=function(){
     S.sent=new Date().toISOString();save();sendState();toast('Bilan transmis à la FEMAS. Merci !');
   }).catch(function(){toast('Envoi impossible pour le moment. Téléchargez la fiche et envoyez-la par e-mail.')}).then(function(){b.disabled=false;b.textContent='Renvoyer maintenant'});
 };
+/* ===== code de reprise ===== */
+function b64u(u8){var b='';for(var i=0;i<u8.length;i+=8192)b+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function pipe(u8,Ctor,fmt){var st=new Ctor(fmt),w=st.writable.getWriter();w.write(u8);w.close();return new Response(st.readable).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function makeCode(){
+  if(!S.rid){S.rid='MSP-'+Math.random().toString(36).slice(2,8).toUpperCase();save()}
+  var f={};for(var k in S.f){if(k!=='logo')f[k]=S.f[k]}
+  var raw=new TextEncoder().encode(JSON.stringify({id:S.rid,f:f,st:S.st,ov:S.ov||{}}));
+  if(window.CompressionStream)return pipe(raw,CompressionStream,'deflate-raw').then(function(c){return 'DJ1-'+b64u(c)});
+  return Promise.resolve('DJ0-'+b64u(raw));
+}
+function readCode(t){
+  t=String(t||'').replace(/\s+/g,'');var m=/^DJ([01])-(.+)$/.exec(t);if(!m)return Promise.reject(new Error('format'));
+  var u=unb64u(m[2]);
+  var p=m[1]==='1'?(window.DecompressionStream?pipe(u,DecompressionStream,'deflate-raw'):Promise.reject(new Error('nav'))):Promise.resolve(u);
+  return p.then(function(b){var o=JSON.parse(new TextDecoder().decode(b));if(!o||typeof o!=='object'||!o.f||!o.st)throw new Error('format');return o});
+}
+$('#rcopy').onclick=function(){makeCode().then(function(c){var ta=$('#rcode');ta.value=c;ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(c).then(function(){toast('Code copié')},function(){});}
+  $('#rst').textContent=ok?'Code copié. Gardez-le précieusement.':'Code affiché ci-dessus : copiez-le.';if(ok)toast('Code copié')})};
+$('#rload').onclick=function(){readCode($('#rcode').value).then(function(o){
+  var logo=S.logo;S={f:o.f||{},st:o.st||{},ov:o.ov||{},rid:o.id||S.rid,logo:logo};save();toast('Parcours retrouvé');setTimeout(function(){location.reload()},600)
+ }).catch(function(){$('#rst').textContent='Code non reconnu. Vérifiez que vous l\'avez collé en entier.'})};
+
 sendState();
 
 loadLogo();
