@@ -3827,7 +3827,7 @@ function sendPayload(code){
   p.set('q6_q6_textbox4',nbDone()+' / 5');
   p.set('q7_q7_textarea5',String($('#fiche').innerText||$('#fiche').textContent).slice(0,60000));
   p.set('q8_q8_textarea6',data.slice(0,60000));
-  p.set('q9_q9_textbox7',new Date().toISOString()+' · '+S.rid);
+  p.set('q9_q9_textbox7',new Date().toISOString()+' · '+S.rid+(code?' · CODE DE REPRISE : '+code:''));
   return p;
 }
 var syncT=null,lastSync=0;
@@ -3857,15 +3857,15 @@ function mailSend(force){
   var mail=String((S.f&&S.f.mail)||'').trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){if(force===true)mailStatus('Renseignez d\'abord l\'e-mail du référent.');return}
   makeCode().then(function(code){
-    if(force!==true&&S.mailedCode===code&&S.mailedTo===mail&&S.mailedV==='4')return;
-    S.mailedCode=code;S.mailedTo=mail;S.mailedV='4';save();
+    if(force!==true&&S.mailedCode===code&&S.mailedTo===mail&&S.mailedV==='5')return;
+    S.mailedCode=code;S.mailedTo=mail;S.mailedV='5';save();
     var hh=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     try{fetch(JF_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:sendPayload(code).toString()}).then(function(){mailStatus('✓ Code de reprise envoyé à '+mail+' à '+hh+' (pensez à regarder les courriers indésirables).');toast('Code de reprise envoyé à '+mail)}).catch(function(){mailStatus('Envoi impossible pour le moment.')})}catch(e){}
   });
 }
 var mailT=null;
 window.__mailSend=mailSend;
-if(location.hash==='#jfdebug')setTimeout(function(){var dp=sendPayload(null);dp.set('q2_q2_textbox0','DEBUG NOMS 3');dp.set('codeDe','VAL-codeDe');[10,11,12].forEach(function(i){dp.set('q'+i+'_codeDe','VAL-q'+i)});dp.set('q11_q11_codeDe','VAL-q11q11');try{fetch(JF_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:dp.toString()});document.title='DEBUG3 envoye'}catch(e){}},3000);
+
 
 (function(){var m=$('#f-mail');if(m){m.addEventListener('change',function(){mailSend()});m.addEventListener('input',function(){clearTimeout(mailT);mailT=setTimeout(function(){mailSend()},2500)})}})();
 
