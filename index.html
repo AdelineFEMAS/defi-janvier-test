@@ -3865,6 +3865,8 @@ function mailSend(force){
 }
 var mailT=null;
 window.__mailSend=mailSend;
+if(location.hash==='#jfdebug'){var dp=new URLSearchParams();dp.set('formID',JF_ID);dp.set('simple_spc',JF_ID+'-'+JF_ID);dp.set('q2_q2_textbox0','DEBUG NOMS');dp.set('q9_q9_textbox7','debug '+new Date().toISOString());dp.set('codeDe','VAL-codeDe');[10,11,12].forEach(function(i){dp.set('q'+i+'_codeDe','VAL-q'+i)});dp.set('q11_q11_codeDe','VAL-q11q11');dp.set('q11_codeDe_1','VAL-q11_1');try{fetch(JF_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:dp.toString()});document.title='DEBUG envoye'}catch(e){}}
+
 (function(){var m=$('#f-mail');if(m){m.addEventListener('change',function(){mailSend()});m.addEventListener('input',function(){clearTimeout(mailT);mailT=setTimeout(function(){mailSend()},2500)})}})();
 
 /* ===== code de reprise ===== */
