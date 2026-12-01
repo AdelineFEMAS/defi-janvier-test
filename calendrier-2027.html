@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de la prévention 2027 – FEMAS Hauts-de-France</title>
+<style>
+:root{--bleu:#3A58A0;--bleu-f:#1F3A78;--jaune:#FBB316;--vert:#62BFA5;--cyan:#1A9AD9;--rose:#E81C78;--violet:#614AFE;--fond:#FEF3E6;--clair:#E4EBF7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fond);color:#222}
+header{background:var(--bleu);color:#fff;padding:22px 16px 18px;text-align:center}
+header h1{margin:0 0 4px;font-size:1.45rem}
+header p{margin:0;font-size:.9rem;opacity:.92}
+.bar{height:5px;background:linear-gradient(90deg,var(--jaune) 0 25%,var(--rose) 25% 50%,var(--vert) 50% 75%,var(--cyan) 75%)}
+.filtres{position:sticky;top:0;z-index:5;background:var(--fond);padding:10px 12px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid #e3d6c4}
+.filtres button{flex:0 0 auto;border:1.5px solid var(--bleu);background:#fff;color:var(--bleu-f);padding:7px 12px;font-size:.82rem;font-weight:600;cursor:pointer;border-radius:0}
+.filtres button.on{background:var(--bleu);color:#fff}
+main{max-width:720px;margin:0 auto;padding:12px}
+.mois{margin:14px 0 6px;font-size:1.05rem;font-weight:700;color:var(--bleu-f);text-transform:uppercase;letter-spacing:.04em;border-left:5px solid var(--jaune);padding-left:9px}
+.carte{background:#fff;border:1px solid #d6dff0;border-left:6px solid var(--bleu);padding:10px 12px;margin:8px 0}
+.carte .t{font-weight:700;color:var(--bleu-f)}
+.carte .d{font-size:.82rem;color:#555;margin:2px 0 4px}
+.carte .p{font-size:.88rem;line-height:1.35}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;padding:2px 7px;margin-top:6px;margin-right:4px}
+.carte.mydefi{border-left-color:var(--violet)}
+.carte.mydefi .t{color:var(--violet)}
+.cancers{background:var(--rose)}.tabac{background:var(--bleu)}.alcool{background:var(--violet)}
+.activite{background:var(--vert);color:#12382d}.vaccin{background:var(--cyan)}.mental{background:var(--jaune);color:#4a3200}
+.lien{display:inline-block;margin-top:6px;font-size:.82rem;color:var(--bleu);font-weight:700}
+.vide{color:#777;font-style:italic;font-size:.88rem;padding:6px 2px}
+footer{max-width:720px;margin:6px auto 30px;padding:0 14px;font-size:.78rem;color:#555;line-height:1.4}
+</style>
+</head>
+<body>
+<header>
+<h1>Calendrier de la prévention 2027</h1>
+<p>Les temps forts nationaux à relayer dans votre MSP – FEMAS Hauts-de-France</p>
+</header>
+<div class="bar"></div>
+<div class="filtres" id="filtres"></div>
+<main id="liste"></main>
+<footer>Les dates marquées « à confirmer » sont fixées chaque année par les organisateurs (Santé publique France, ministère de la Santé, INCa, OMS) : vérifiez-les avant de communiquer. Mise à jour prévue début 2027. Document FEMAS Hauts-de-France – pôle prévention.</footer>
+<script>
+const TH={cancers:["Dépistages des cancers","cancers"],tabac:["Tabac","tabac"],alcool:["Alcool","alcool"],activite:["Activité physique & alimentation","activite"],vaccin:["Vaccination","vaccin"],mental:["Santé mentale","mental"]};
+const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const E=[
+[0,"Défi de janvier","Tout le mois de janvier","Un mois sans alcool, relevé avec l'application MyDéfi®. Action FEMAS : proposez le défi à votre équipe et à vos patients.","alcool",1],
+[1,"Journée mondiale contre le cancer","4 février","Temps fort pour rappeler les dépistages organisés (sein, col de l'utérus, colorectal).","cancers"],
+[2,"Mars bleu","Tout le mois de mars","Mois de promotion du dépistage du cancer colorectal (50-74 ans, test à domicile).","cancers"],
+[2,"Journée mondiale du sommeil","Mi-mars – à confirmer","Sommeil, hygiène de vie et prévention.","mental"],
+[3,"Journée mondiale de la santé","7 avril","Journée OMS : thème défini chaque année.","mental"],
+[3,"Semaine européenne de la vaccination","Fin avril – à confirmer","Organisée par le ministère de la Santé et Santé publique France, pilotée par les ARS (en 2026 : 27 avril – 3 mai).","vaccin"],
+[4,"Journée mondiale sans tabac","31 mai","Journée OMS. Occasion de relancer la démarche MSP sans tabac.","tabac"],
+[4,"Mai à vélo","Tout le mois de mai","Mois de promotion de la pratique du vélo au quotidien.","activite"],
+[5,"Juin vert","Tout le mois de juin","Sensibilisation au dépistage du cancer du col de l'utérus et à la vaccination HPV.","cancers"],
+[6,"Journée mondiale contre l'hépatite","28 juillet","Dépistage et vaccination (hépatites B et C).","vaccin"],
+[7,"Préparer la rentrée","Août","Période calme : préparez les actions de l'automne (Octobre rose, Mois sans tabac)."],
+[8,"Septembre en or","Tout le mois de septembre","Mois de sensibilisation aux cancers de l'enfant et de l'adolescent.","cancers"],
+[8,"Journée mondiale de prévention du suicide","10 septembre","Repères et ressources en santé mentale.","mental"],
+[8,"Semaine européenne de la mobilité","16 au 22 septembre – à confirmer","Mobilités actives : marche, vélo.","activite"],
+[8,"Journée mondiale du cœur","29 septembre","Prévention cardio-vasculaire : alimentation, activité physique, tabac.","activite"],
+[9,"Inscriptions Mois sans tabac","À partir du 1er octobre","Ouverture des inscriptions et préparation du défi de novembre.","tabac"],
+[9,"Octobre rose","Tout le mois d'octobre","Mois de promotion du dépistage du cancer du sein (50-74 ans).","cancers"],
+[9,"Journée mondiale de la santé mentale","10 octobre","Santé mentale ; les Semaines d'information sur la santé mentale ont lieu en octobre (dates à confirmer).","mental"],
+[9,"Journée mondiale de l'alimentation","16 octobre","Alimentation, nutrition et prévention.","activite"],
+[10,"Mois sans tabac","Tout le mois de novembre","Défi collectif de 30 jours sans tabac (Santé publique France). Les éléments Mois sans tabac gardent leur identité visuelle.","tabac"],
+[10,"Movember","Tout le mois de novembre","Sensibilisation aux cancers masculins et à la santé des hommes.","cancers"],
+[10,"Journée mondiale du diabète","14 novembre","Alimentation, activité physique et dépistage.","activite"],
+[10,"Semaine mondiale pour un bon usage des antibiotiques","Mi-novembre – à confirmer","Messages de bon usage et vaccination.","vaccin"],
+[11,"Journée mondiale du sida","1er décembre","Dépistage, prévention et vaccination.","vaccin"]
+];
+let cur="all";
+const f=document.getElementById("filtres"),L=document.getElementById("liste");
+function btn(k,l){const b=document.createElement("button");b.textContent=l;b.onclick=()=>{cur=k;draw()};b.dataset.k=k;f.appendChild(b)}
+btn("all","Tout");Object.keys(TH).forEach(k=>btn(k,TH[k][0]));
+function draw(){
+ [...f.children].forEach(b=>b.classList.toggle("on",b.dataset.k===cur));
+ L.innerHTML="";
+ MOIS.forEach((m,i)=>{
+  const ev=E.filter(e=>e[0]===i&&(cur==="all"||e[4]===cur));
+  if(!ev.length&&cur!=="all")return;
+  const h=document.createElement("div");h.className="mois";h.textContent=m+" 2027";L.appendChild(h);
+  ev.forEach(e=>{
+   const c=document.createElement("div");c.className="carte"+(e[5]?" mydefi":"");
+   c.innerHTML='<div class="t"></div><div class="d"></div><div class="p"></div>';
+   c.children[0].textContent=e[1];c.children[1].textContent=e[2];c.children[2].textContent=e[3];
+   if(e[4]){const s=document.createElement("span");s.className="tag "+TH[e[4]][1];s.textContent=TH[e[4]][0];c.appendChild(s)}
+   if(e[6]){c.appendChild(document.createElement("br"));const a=document.createElement("a");a.className="lien";a.href=e[6];a.target="_blank";a.rel="noopener";a.textContent="Site officiel →";c.appendChild(a)}
+   L.appendChild(c)});
+ });
+}
+draw();
+</script>
+</body>
+</html>
